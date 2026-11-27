@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width">
+<style>
+  body { background:#0B1A2E center / cover no-repeat; min-height: 100vh; margin: 0; color: white; font-family: sans-serif; text-shadow: 0 1px 6px black; }
+  h1 { text-align: center; font-size: 40px; margin: 20px 0 0; }
+#temp { text-align: center; font-size: 64px; margin: 10px 0; }  #words, #feels, #highlow { text-align: center; font-size: 20px; margin: 4px; }
+#hours { display: flex; overflow-x: auto; gap: 6px; margin: 20px 12px; padding: 12px 6px; background: rgba(0, 0, 0, 0.35); border-radius: 16px; scrollbar-width: none; }
+.hour { flex: 0 0 70px; text-align: center; font-size: 14px; line-height: 1.5; white-space: nowrap; }
+.hicon { font-size: 26px; }
+.htemp { font-size: 20px; font-weight: bold; }
+#cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 12px 20px; }
+.card { background: rgba(0, 0, 0, 0.35); border-radius: 16px; padding: 12px; font-size: 14px; }
+.card b { display: block; font-size: 13px; opacity: 0.8; }
+.big { font-size: 22px; font-weight: bold; margin: 6px 0 2px; }
+#sky { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -1; overflow: hidden; background: center / cover no-repeat; }
+.flake { position: absolute; top: -5%; font-size: 14px; opacity: 0.8; text-shadow: none; animation: fall 9s linear infinite; }
+.drop { position: absolute; top: -5%; width: 2px; height: 20px; background: rgba(190, 215, 255, 0.5); animation: fall 0.9s linear infinite; }
+.star { position: absolute; width: 2px; height: 2px; background: white; border-radius: 50%; animation: twinkle 3s ease-in-out infinite alternate; }
+.cloud { position: absolute; left: -60%; width: 70%; height: 30%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.18), transparent); animation: drift 90s linear infinite; }
+.glow { position: absolute; top: -15%; right: -15%; width: 70vw; height: 70vw; background: radial-gradient(closest-side, rgba(255, 230, 150, 0.35), transparent); animation: twinkle 6s ease-in-out infinite alternate; }
+@keyframes fall { to { transform: translate(20px, 110vh); } }
+@keyframes twinkle { from { opacity: 0.15; } to { opacity: 1; } }
+@keyframes drift { to { transform: translateX(240%); } }
+:root { --glow: 120, 170, 255; }
+html, body { height: 100%; overflow: hidden; }#pages { display: flex; width: 400%; height: 100%; transition: transform 0.4s ease; }.page { width: 25%; height: 100%; overflow-y: auto; scrollbar-width: none; padding-bottom: 60px; box-sizing: border-box; }h2 { text-align: center; font-size: 32px; margin-top: 40px; }
+.soon { text-align: center; opacity: 0.7; }
+.tabs { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; background: rgba(20, 30, 55, 0.45); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 30px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); text-shadow: none; }
+.tab { display: flex; align-items: center; padding: 10px 14px; border-radius: 24px; font-size: 20px; transition: all 0.35s; }
+.tab span { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; font-size: 14px; font-weight: bold; transition: all 0.35s; }
+.on { background: rgba(var(--glow), 0.5); box-shadow: 0 0 16px rgba(var(--glow), 0.7); }
+.on span { max-width: 80px; opacity: 1; margin-left: 6px; }
+body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(rgba(5, 10, 25, 0), rgba(5, 10, 25, 0.85)); pointer-events: none; z-index: 1; }
+.tabs { z-index: 2; }
+.day { background: rgba(0, 0, 0, 0.35); border-radius: 16px; padding: 10px 12px; margin: 0 12px 8px; }
+.dtop { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.dtop b { width: 52px; }
+.range { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); }
+.fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #6FB7FF, #FFC36B); }
+.lo { opacity: 0.7; width: 34px; text-align: right; }
+.hi { font-weight: bold; width: 34px; }
+.pop { font-size: 13px; width: 48px; text-align: right; }
+.parts { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.85; margin-top: 6px; }
+#weeksum { font-size: 14px; line-height: 1.5; }
+#weekcards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 0 12px; }
+#weekcards .card { padding: 10px; }
+#weekcards .big { font-size: 18px; }
+.graph { margin-top: 8px; }
+.graph svg { width: 100%; height: auto; display: block; }
+.graph .hl { fill: none; stroke: #FFB347; stroke-width: 3; }
+.graph .ll { fill: none; stroke: #7FC8FF; stroke-width: 3; }
+.graph text { fill: #FFFFFF; font-size: 22px; text-anchor: middle; }
+.graph .dn { opacity: 0.75; }
+.graph .bar { fill: #4FA3F7; opacity: 0.6; }
+#twocards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 0 12px; } #twocards .card { padding: 10px; } #twocards .big { font-size: 18px; }
+#two .dtop b { width: 62px; font-size: 15px; white-space: nowrap; } .night { font-size: 14px; opacity: 0.75; } #twosum { font-size: 14px; line-height: 1.5; }#cast { text-align: center; font-size: 14px; opacity: 0.85; margin: 6px 0 0; }
+#wheel { position: relative; width: 200px; height: 200px; margin: 22px auto 2px; display: flex; flex-direction: column; justify-content: center; }
+#ticks i { position: absolute; left: 99px; top: 0; width: 2px; height: 13px; border-radius: 1px; background: rgba(255, 255, 255, 0.28); transform-origin: 1px 100px; }
+#ticks .rain { background: #6FB7FF; box-shadow: 0 0 6px #6FB7FF; }
+#ticks .snow { background: white; box-shadow: 0 0 6px white; }
+#nowmark { position: absolute; top: -20px; left: 0; right: 0; text-align: center; font-size: 11px; letter-spacing: 1px; }
+#wheel p { margin: 1px 0; font-size: 15px; }
+#wheel #temp { font-size: 42px; margin: 0; }
+h1 { font-size: 34px; margin: 10px 0 0; }
+#hours { margin: 10px 12px; }
+#alert div { margin: 8px 12px 0; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: bold; text-align: center; color: #10131A; text-shadow: none; }
+#station { text-align: center; font-size: 12px; opacity: 0.75; margin: 2px 0 0; } #wheel #normal { text-align: center; font-size: 12px; opacity: 0.75; } #tonight { font-size: 14px; line-height: 1.45; } h1 { margin-top: 2px; } #wheel { margin-top: 18px; } #hours { margin-top: 5px; }@media (orientation: landscape) {
+.page { padding: 8px 90px 8px 12px; }
+.page:nth-child(1) { display: grid; grid-template-columns: 34% 1fr; grid-template-rows: 1fr auto auto 1fr; }
+#now { grid-area: 2 / 1 / 4; align-self: center; }
+h1 { font-size: 30px; margin: 0; }
+#hours { grid-area: 2 / 2; margin: 0 0 8px; padding: 8px 6px; }
+.hour { line-height: 1.35; }
+#cards { grid-area: 3 / 2; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 0; }
+.card { padding: 9px 10px; }
+.big { font-size: 19px; margin: 4px 0 2px; }
+.page:nth-child(2) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; align-content: start; }
+h2 { grid-column: 1 / -1; font-size: 24px; margin: 0 0 6px; }
+#week { display: contents; }
+.day { margin: 0 0 8px; padding: 7px 10px; }
+.parts { margin-top: 3px; }
+#weekcards { grid-column: 1 / -1; margin: 0; }
+#weekcards .card { padding: 7px 10px; }
+#weekcards .big { font-size: 16px; margin: 2px 0; }
+.graph { grid-column: 1 / -1; margin-top: 0; }
+.graph text { font-size: 13px; }
+.tabs { left: auto; right: 12px; bottom: auto; top: 50%; transform: translateY(-50%); flex-direction: column; }
+.on span { max-width: 0; opacity: 0; margin-left: 0; }
+body::after { top: 0; left: auto; width: 110px; height: auto; background: linear-gradient(90deg, rgba(5, 10, 25, 0), rgba(5, 10, 25, 0.85)); }
+.page:nth-child(3) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; align-content: start; }
+#two { display: contents; } #twosum, #twocards, #tonight { grid-column: 1 / -1; margin: 0 0 8px; }}</style></head><body><div id="sky"></div>
+<div id="pages">
+<div class="page">
+<div id="now"><div id="alert"></div><h1>Winnipeg</h1><p id="station"></p><p id="cast"></p><div id="wheel"><div id="ticks"></div><b id="nowmark">NOW</b><p id="temp">Loading...</p>  <p id="words"></p><p id="feels"></p>
+<p id="highlow"></p><p id="normal"></p></div></div><div id="hours"></div><div id="cards"></div>
+</div>
+<div class="page"><h2>7 Days</h2><div class="day" id="tonight" hidden></div><div id="week"></div><div class="day" id="weeksum"></div><div id="weekcards"></div><div class="day graph" id="weekgraph"></div></div><div class="page"><h2>14 Days</h2><div class="day" id="twosum"></div><div id="two"></div><div id="twocards"></div><div class="day graph" id="twograph1"></div><div class="day graph" id="twograph2"></div></div><div class="page"><h2>Maps</h2><p class="soon">Coming soon</p></div></div>
+<div class="tabs">
+<div class="tab on" onclick="go(0)">☀️<span>Today</span></div>
+<div class="tab" onclick="go(1)">🗓️<span>7 Days</span></div><div class="tab" onclick="go(2)">📅<span>14 Days</span></div>
+<div class="tab" onclick="go(3)">🗺️<span>Maps</span></div>
+</div><script>let lat = 49.8951, lon = -97.1384, place = "Winnipeg";
+ async function showWeather() {
+   let spot = window.Phone ? Phone.where() : "";
+if (spot) { let parts = spot.split(","); lat = parts[0]; lon = parts[1]; place = parts[2]; }
+document.querySelector("h1").textContent = place;
+let link = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,relative_humidity_2m,dew_point_2m,visibility,uv_index,cloud_cover&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,is_day,pressure_msl&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,weather_code,precipitation_probability_max,snowfall_sum,rain_sum,wind_gusts_10m_max,daylight_duration&minutely_15=precipitation,snowfall&timezone=auto&forecast_days=16";let answer = await fetch(link);let data = await answer.json();let temp = data.current.temperature_2m;
+document.getElementById("temp").textContent = icon(data.current.weather_code, data.current.is_day == 1) + " " + Math.round(temp) + "°";
+   document.getElementById("feels").textContent = "Feels like " + Math.round(data.current.apparent_temperature) + "°";
+document.getElementById("highlow").textContent = "H " + Math.round(data.daily.temperature_2m_max[0]) + "°   L " + Math.round(data.daily.temperature_2m_min[0]) + "°";
+   document.getElementById("words").textContent = words(data.current.weather_code);
+document.getElementById("sky").style.backgroundImage = "url(file:///android_res/drawable/" + sky(data.current.weather_code, data.current.is_day == 1) + ".jpg)";
+moving(data.current.weather_code, data.current.is_day == 1);
+document.body.style.setProperty("--glow", glow(data.current.weather_code));
+let hours = data.hourly;let start = 0;
+while (!hours.time[start].startsWith(data.current.time.substring(0, 13))) start++;
+let strip = "";
+for (let h = start + 1; h <= start + 24; h++) {
+strip += '<div class="hour">' + hours.time[h].substring(11, 16) + '<div class="hicon">' + icon(hours.weather_code[h], hours.is_day[h] == 1) + '</div><div class="htemp">' + Math.round(hours.temperature_2m[h]) + '°</div>Feels ' + Math.round(hours.apparent_temperature[h]) + '°<br>💧 ' + hours.precipitation_probability[h] + '%</div>';
+}
+document.getElementById("hours").innerHTML = strip;
+let quarter = data.minutely_15, qi = 0;
+while (quarter.time[qi] != data.current.time) qi++;
+let ring = "", wetFrom = -1, wetTo = -1, anySnow = false;
+for (let m = 0; m < 60; m++) {
+let k = qi + Math.floor(m / 15);
+let white = quarter.snowfall[k] > 0, wet = white || quarter.precipitation[k] > 0;
+if (wet) { if (wetFrom < 0) wetFrom = m; wetTo = m; if (white) anySnow = true; }
+ring += '<i class="' + (white ? "snow" : wet ? "rain" : "") + '" style="transform: rotate(' + m * 6 + 'deg)"></i>';
+}
+document.getElementById("ticks").innerHTML = ring;
+let kind = anySnow ? "Snow" : "Rain";
+document.getElementById("cast").textContent = wetFrom < 0 ? "No rain or snow for at least 60 min" : wetFrom > 0 ? kind + " starting in about " + wetFrom + " min" : wetTo < 59 ? kind + " ending in about " + (wetTo + 1) + " min" : kind + " for the next hour";let now = data.current;
+let change = hours.pressure_msl[start + 3] - now.pressure_msl;
+let trend = change >= 1 ? "Rising" : change <= -1 ? "Falling" : "Steady";
+document.getElementById("cards").innerHTML =
+card("🌅 Sunrise", data.daily.sunrise[0].substring(11, 16), "Sunset " + data.daily.sunset[0].substring(11, 16)) +
+card("💨 Wind", compass(now.wind_direction_10m) + " " + Math.round(now.wind_speed_10m) + " km/h", "Gusts " + Math.round(now.wind_gusts_10m) + " km/h") +
+card("🧭 Pressure", (now.pressure_msl / 10).toFixed(1) + " kPa", trend) +
+card("💧 Humidity", now.relative_humidity_2m + "%", "Dew point " + Math.round(now.dew_point_2m) + "°") +
+card("👁️ Visibility", Math.round(now.visibility / 1000) + " km", "Clouds " + now.cloud_cover + "%") +
+card("😎 UV index", Math.round(now.uv_index) + " " + uvWord(now.uv_index), "Highest today " + Math.round(data.daily.uv_index_max[0]));
+let lo = Math.min(...data.daily.temperature_2m_min.slice(0, 7)), hi = Math.max(...data.daily.temperature_2m_max.slice(0, 7));
+let week = "";
+for (let d = 0; d < 7; d++) {let name = d == 0 ? "Today" : new Date(data.daily.time[d] + "T12:00").toLocaleDateString("en-CA", { weekday: "short" });
+let min = data.daily.temperature_2m_min[d], max = data.daily.temperature_2m_max[d];
+let left = (min - lo) / (hi - lo) * 100, width = (max - min) / (hi - lo) * 100;
+let parts = "";
+let times = [9, 15, 19, 26], labels = ["Morn", "Aft", "Eve", "Night"];
+for (let p = 0; p < 4; p++) {
+let h = d * 24 + times[p];
+if (h < hours.time.length) parts += '<span>' + labels[p] + ' ' + icon(hours.weather_code[h], hours.is_day[h] == 1) + ' ' + Math.round(hours.temperature_2m[h]) + '°</span>';
+}
+week += '<div class="day"><div class="dtop"><b>' + name + '</b>' + icon(data.daily.weather_code[d], true) + '<span class="lo">' + Math.round(min) + '°</span><div class="range"><div class="fill" style="margin-left:' + left + '%; width:' + width + '%"></div></div><span class="hi">' + Math.round(max) + '°</span><span class="pop">💧' + data.daily.precipitation_probability_max[d] + '%</span></div><div class="parts">' + parts + '</div></div>';
+}
+document.getElementById("week").innerHTML = week;
+let snowOn = [], rainOn = [], snow = 0, rain = 0, cold = 0, warm = 0, windy = 0;
+for (let d = 0; d < 7; d++) {
+if (data.daily.snowfall_sum[d] >= 0.2) snowOn.push(dayName(data.daily.time[d], d));
+if (data.daily.rain_sum[d] >= 0.2) rainOn.push(dayName(data.daily.time[d], d));
+snow += data.daily.snowfall_sum[d];
+rain += data.daily.rain_sum[d];
+if (data.daily.temperature_2m_min[d] < data.daily.temperature_2m_min[cold]) cold = d;
+if (data.daily.temperature_2m_max[d] > data.daily.temperature_2m_max[warm]) warm = d;
+if (data.daily.wind_gusts_10m_max[d] > data.daily.wind_gusts_10m_max[windy]) windy = d;
+}
+let say = snowOn.length ? "❄️ Snow " + snowOn.join(", ") + ". " : "No snow this week. ";
+if (rainOn.length) say += "🌧️ Rain " + rainOn.join(", ") + ". ";
+say += "🥶 Coldest " + dayName(data.daily.time[cold], cold) + " at " + Math.round(data.daily.temperature_2m_min[cold]) + "°. 🌡️ Warmest " + dayName(data.daily.time[warm], warm) + " at " + Math.round(data.daily.temperature_2m_max[warm]) + "°.";
+document.getElementById("weeksum").textContent = say;
+let on = function (d) { return dayName(data.daily.time[d], d) + (d == 0 ? "" : " " + Number(data.daily.time[d].substring(8))); };
+let graph = function (id, from) {
+let lo = Math.min(...data.daily.temperature_2m_min.slice(from, from + 7)), hi = Math.max(...data.daily.temperature_2m_max.slice(from, from + 7));
+let gx = function (d) { return 50 + d * 100; };
+let gy = function (t) { return 30 + (hi - t) / (hi - lo) * 90; };
+let hiLine = "", loLine = "", parts = "";
+for (let d = 0; d < 7; d++) {
+let n = from + d, max = data.daily.temperature_2m_max[n], min = data.daily.temperature_2m_min[n], pop = data.daily.precipitation_probability_max[n];
+hiLine += gx(d) + "," + gy(max) + " ";
+loLine += gx(d) + "," + gy(min) + " ";
+parts += '<rect x="' + (gx(d) - 14) + '" y="' + (190 - pop * 0.3) + '" width="28" height="' + (pop * 0.3) + '" rx="4" class="bar"/>';
+parts += '<text x="' + gx(d) + '" y="' + gy(max) + '" dy="-0.5em">' + Math.round(max) + '°</text>';
+parts += '<text x="' + gx(d) + '" y="' + gy(min) + '" dy="1.2em">' + Math.round(min) + '°</text>';
+parts += '<text x="' + gx(d) + '" y="220" class="dn">' + on(n) + '</text>';
+}
+document.getElementById(id).innerHTML = '<svg viewBox="0 0 700 230"><polyline points="' + hiLine + '" class="hl"/><polyline points="' + loLine + '" class="ll"/>' + parts + '</svg>';
+};
+graph("weekgraph", 0);
+graph("twograph1", 0);
+graph("twograph2", 7);
+let lo2 = Math.min(...data.daily.temperature_2m_min.slice(0, 14)), hi2 = Math.max(...data.daily.temperature_2m_max.slice(0, 14));
+let two = "", wet2 = 0, most = 0, cold2 = 0, warm2 = 0, snow2 = 0, rain2 = 0, early = 0, late = 0;
+for (let d = 0; d < 14; d++) {
+let min = data.daily.temperature_2m_min[d], max = data.daily.temperature_2m_max[d], cm = data.daily.snowfall_sum[d], mm = data.daily.rain_sum[d];
+let left = (min - lo2) / (hi2 - lo2) * 100, width = (max - min) / (hi2 - lo2) * 100;
+let amount = cm >= 0.2 ? "❄️ " + cm.toFixed(1) + " cm" : mm >= 0.2 ? "🌧️ " + mm.toFixed(1) + " mm" : "";
+two += '<div class="day"><div class="dtop"><b>' + on(d) + '</b>' + icon(data.daily.weather_code[d], true) + '<span class="night">' + icon(hours.weather_code[d * 24 + 26], false) + '</span><span class="lo">' + Math.round(min) + '°</span><div class="range"><div class="fill" style="margin-left:' + left + '%; width:' + width + '%"></div></div><span class="hi">' + Math.round(max) + '°</span><span class="pop">💧' + data.daily.precipitation_probability_max[d] + '%</span></div><div class="parts"><span>' + words(data.daily.weather_code[d]) + '</span><span>' + amount + '</span></div></div>';
+if (cm >= 0.2) wet2++;
+if (cm > data.daily.snowfall_sum[most]) most = d;
+if (min < data.daily.temperature_2m_min[cold2]) cold2 = d;
+if (max > data.daily.temperature_2m_max[warm2]) warm2 = d;
+snow2 += cm; rain2 += mm;
+if (d < 7) early += max; else late += max;
+}
+document.getElementById("two").innerHTML = two;
+let shift = Math.round((late - early) / 7);
+let sum2 = shift <= -3 ? "📉 Turning colder: next week's highs about " + -shift + "° lower. " : shift >= 3 ? "📈 Turning milder: next week's highs about " + shift + "° higher. " : "➡️ Next week's highs about the same as this week's. ";
+sum2 += wet2 ? "❄️ Snow on " + wet2 + " of the 14 days. " : "❄️ No snow in the next 14 days. ";
+sum2 += "🥶 Coldest " + on(cold2) + " at " + Math.round(data.daily.temperature_2m_min[cold2]) + "°. 🌡️ Warmest " + on(warm2) + " at " + Math.round(data.daily.temperature_2m_max[warm2]) + "°.";
+document.getElementById("twosum").textContent = sum2;
+let dark = Math.round((data.daily.daylight_duration[13] - data.daily.daylight_duration[0]) / 60);
+document.getElementById("twocards").innerHTML =
+card("❄️ Snow", snow2.toFixed(1) + " cm", "Rain " + rain2.toFixed(1) + " mm") +
+card("🌨️ Snowiest", snow2 >= 0.2 ? on(most) : "None", snow2 >= 0.2 ? data.daily.snowfall_sum[most].toFixed(1) + " cm" : "No snow") +
+card("🌅 Daylight", Math.floor(data.daily.daylight_duration[13] / 3600) + " h " + Math.round(data.daily.daylight_duration[13] % 3600 / 60) + " m", "In 2 weeks (" + (dark > 0 ? "+" : "") + dark + " min)");
+canada(data);
+let light = data.daily.daylight_duration[0], gain = Math.round((data.daily.daylight_duration[1] - light) / 60);document.getElementById("weekcards").innerHTML =card("❄️ Snow", snow.toFixed(1) + " cm", "Rain " + rain.toFixed(1) + " mm") +
+card("💨 Windiest", dayName(data.daily.time[windy], windy), "Gusts " + Math.round(data.daily.wind_gusts_10m_max[windy]) + " km/h") +
+card("🌅 Daylight", Math.floor(light / 3600) + " h " + Math.round(light % 3600 / 60) + " m", (gain > 0 ? "+" : "") + gain + " min a day"); }
+async function canada(data) {
+try {
+let box = (lon - 0.9) + "," + (lat - 0.6) + "," + (+lon + 0.9) + "," + (+lat + 0.6);
+let ec = await (await fetch("https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&lang=en&bbox=" + box)).json();
+let best = null, far = 99;
+for (let f of ec.features) {
+let c = f.properties.currentConditions || {}, gap = Math.hypot(f.geometry.coordinates[0] - lon, f.geometry.coordinates[1] - lat) + (c.condition ? 0 : 0.5);
+if (c.temperature && gap < far) { far = gap; best = f.properties; }
+}
+if (!best) return;
+let cc = best.currentConditions, day = data.current.is_day == 1, said = cc.condition ? cc.condition.en : words(data.current.weather_code);
+document.getElementById("temp").textContent = (ecIcon(said, day) || icon(data.current.weather_code, day)) + " " + Math.round(cc.temperature.value.en) + "°";
+document.getElementById("words").textContent = said;
+if (cc.windChill) document.getElementById("feels").textContent = "Wind chill " + cc.windChill.value.en + "°";
+if (cc.humidex) document.getElementById("feels").textContent = "Humidex " + cc.humidex.value.en + "°";
+document.getElementById("station").textContent = "🍁 " + cc.station.value.en.replace(" Int'l", "") + " · " + new Date(cc.timestamp.en).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+let alerts = "";
+for (let w of best.warnings || []) {
+let level = w.alertColourLevel ? w.alertColourLevel.en : "", colour = level == "red" ? "#FF5C5C" : level == "orange" ? "#FF9F43" : level == "yellow" ? "#FFD84D" : "#C9D3E6";
+alerts += '<div style="background:' + colour + '">⚠️ ' + w.description.en.charAt(0) + w.description.en.slice(1).toLowerCase() + '</div>';
+}
+document.getElementById("alert").innerHTML = alerts;
+let first = best.forecastGroup.forecasts[0], tonight = document.getElementById("tonight");
+tonight.innerHTML = "<b>🍁 " + first.period.textForecastName.en + "</b> " + first.textSummary.en;
+tonight.hidden = false;
+let norm = best.forecastGroup.regionalNormals.temperature;
+let high = norm.find(function (n) { return n.class.en == "high"; }), low = norm.find(function (n) { return n.class.en == "low"; });
+document.getElementById("normal").textContent = "Normal " + high.value.en + "° / " + low.value.en + "°";
+} catch (e) { }
+}
+function ecIcon(t, day) {
+t = t.toLowerCase();
+if (t.indexOf("thunder") >= 0) return "⛈️";
+if (t.indexOf("snow") >= 0 || t.indexOf("flurr") >= 0) return "🌨️";
+if (t.indexOf("rain") >= 0 || t.indexOf("drizzle") >= 0 || t.indexOf("shower") >= 0) return "🌧️";
+if (t.indexOf("fog") >= 0 || t.indexOf("mist") >= 0 || t.indexOf("haze") >= 0 || t.indexOf("smoke") >= 0) return "🌫️";
+if (t.indexOf("partly") >= 0 || t.indexOf("mix") >= 0 || t.indexOf("few clouds") >= 0) return day ? "⛅" : "☁️";
+if (t.indexOf("cloud") >= 0 || t.indexOf("overcast") >= 0) return "☁️";
+if (t.indexOf("clear") >= 0 || t.indexOf("sunny") >= 0) return day ? "☀️" : "🌙";
+return "";
+}
+function words(code) {  if (code == 0) return "Clear";  if (code == 1) return "Mainly clear";
+  if (code == 2) return "Partly cloudy";
+  if (code == 3) return "Cloudy";
+  if (code <= 48) return "Fog";
+  if (code <= 57) return "Drizzle";
+  if (code <= 67) return "Rain";
+  if (code <= 77) return "Snow";
+  if (code <= 82) return "Showers";
+  if (code <= 86) return "Snow showers";
+  return "Thunderstorm";
+  }
+  function icon(code, day) {
+  if (code == 0) return day ? "☀️" : "🌙";
+  if (code == 1) return day ? "🌤️" : "🌙";
+  if (code == 2) return day ? "⛅" : "☁️";
+  if (code == 3) return "☁️";
+  if (code <= 48) return "🌫️";
+  if (code <= 67) return "🌧️";
+  if (code <= 77) return "🌨️";
+  if (code <= 82) return "🌦️";
+  if (code <= 86) return "🌨️";
+  return "⛈️";
+  }
+  function sky(code, day) {
+  if (code <= 1) return day ? "sky_clear_day" : "sky_clear_night";
+  if (code == 2) return day ? "sky_partly_day" : "sky_partly_night";
+  if (code <= 48) return day ? "sky_cloudy_day" : "sky_cloudy_night";
+  if (code <= 67 || (code >= 80 && code <= 82)) return "sky_rain";
+  if (code <= 86) return "sky_snow";
+  return "sky_storm";
+  }
+function dayName(date, d) {
+return d == 0 ? "Today" : new Date(date + "T12:00").toLocaleDateString("en-CA", { weekday: "short" });
+}
+function card(title, big, small) {return '<div class="card"><b>' + title + '</b><div class="big">' + big + '</div>' + small + '</div>';
+}
+function compass(deg) {
+let names = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+return names[Math.round(deg / 45) % 8];
+}
+function uvWord(uv) {
+if (uv < 3) return "Low";
+if (uv < 6) return "Moderate";
+if (uv < 8) return "High";
+if (uv < 11) return "Very high";
+return "Extreme";
+}
+
+function moving(code, day) {
+let snow = (code >= 71 && code <= 77) || code == 85 || code == 86;
+let rain = !snow && code >= 51;
+let fx = "";
+for (let i = 0; i < 50; i++) {
+let x = 'left:' + Math.random() * 100 + '%; animation-delay:-' + Math.random() * 10 + 's;';
+if (snow) fx += '<div class="flake" style="' + x + '">❄</div>';
+else if (rain) fx += '<div class="drop" style="' + x + '"></div>';
+else if (!day && code <= 2) fx += '<div class="star" style="' + x + 'top:' + Math.random() * 100 + '%"></div>';
+}
+if (day && code <= 1) fx += '<div class="glow"></div>';
+if (code >= 2) fx += '<div class="cloud" style="top:5%"></div><div class="cloud" style="top:30%; animation-delay:-30s"></div><div class="cloud" style="top:55%; animation-delay:-60s"></div>';
+document.getElementById("sky").innerHTML = fx;
+}
+let tab = 0, x0 = 0, y0 = 0;
+function go(n) {
+tab = n;
+let tabs = document.querySelectorAll(".tab");
+for (let i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", i == n);
+document.getElementById("pages").style.transform = "translateX(" + (-25 * n) + "%)";
+window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; });
+document.addEventListener("touchend", function (e) {
+if (e.target.closest("#hours")) return;
+let dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) go(Math.min(3, Math.max(0, tab + (dx < 0 ? 1 : -1))));
+});
+function glow(code) {
+if (code <= 1) return "120, 170, 255";
+if (code <= 48) return "170, 180, 200";
+if ((code >= 71 && code <= 77) || code == 85 || code == 86) return "235, 240, 255";
+return "110, 140, 210";
+}
+showWeather();</script>
+</body>
+</html>

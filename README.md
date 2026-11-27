@@ -1,0 +1,31 @@
+# Facies Caeli
+
+*"The face of the sky"* - from Matthew 16:3, "you know how to read the face of the sky." An Android weather app and home-screen widget.
+
+So this is my weather app. I wrote it myself, one piece at a time, learning the code as I went. It takes the look I like best from the big weather apps and puts it all in one place, no ads, no account.
+
+## What it does
+
+- **Today** - a wheel for the next hour, minute by minute: sixty ticks round the temperature, blue for rain and white for snow, and one line that says it plainly ("Snow starting in about 30 min"). Feels like, the high and low, the next 24 hours you can swipe through, and cards for sunrise and sunset, wind and gusts, pressure, humidity, visibility and UV
+- **7 Days** - each day with its picture, a bar from its low to its high, the chance of rain or snow, and morning, afternoon, evening and night. The week in one sentence, and a graph of the highs and lows
+- **14 Days** - two weeks, day and night pictures, snow in cm or rain in mm, and how next week compares to this one
+- **Environment Canada** - in Canada, the measured temperature at the nearest station, wind chill or humidex, the normal high and low, the forecasters' own words for tonight, and their warnings as a banner when there is one
+- **The sky moves** - the background matches the weather: snow falls, rain streaks, stars twinkle at night, clouds drift
+- **Sideways too** - phones and tablets
+- **The widget** - the sky picture for the weather, the temperature, the next hours and the week. It keeps the last forecast when you're offline and fills in by itself when the internet comes back
+
+## Where the weather comes from
+
+Two free sources, no key needed: **Open-Meteo** for the numbers (hours, days, the minute-by-minute wheel) and **Environment Canada** for the measured reading, warnings and forecast words. The app asks for your location once; with location off it shows Winnipeg.
+
+## Install
+
+Grab the APK from the **Releases** page and open it. Updates install right over the top. For the widget to refresh while your phone sleeps, set the app's battery use to **Unrestricted**.
+
+## Building it yourself
+
+`bash tools/build-ci.sh` with the Android SDK and Java 17 - it makes `out/FaciesCaeli-<version>.apk`. GitHub builds it the same way every time a version tag is pushed.
+
+## Licence
+
+GPL-3.0.
