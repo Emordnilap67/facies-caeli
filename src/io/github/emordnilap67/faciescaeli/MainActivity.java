@@ -43,16 +43,18 @@ public class MainActivity extends Activity {
         frame.addView(page);
         setContentView(frame);
 
-        if (checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[] {"android.permission.ACCESS_COARSE_LOCATION"}, 1);
+        if (checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != PackageManager.PERMISSION_GRANTED || checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {"android.permission.ACCESS_COARSE_LOCATION", "android.permission.POST_NOTIFICATIONS"}, 1);
         } else {
             findMe();
+            Ongoing.refresh(this);
         }
     }
 
     @Override
     public void onRequestPermissionsResult(int code, String[] asked, int[] answers) {
         if (answers.length > 0 && answers[0] == PackageManager.PERMISSION_GRANTED) findMe();
+        Ongoing.refresh(this);
     }
 
     void findMe() {

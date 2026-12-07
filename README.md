@@ -13,6 +13,7 @@ So this is my weather app. I wrote it myself, one piece at a time, learning the 
 - **The sky moves** - the background matches the weather: snow falls, rain streaks, stars twinkle at night, clouds drift
 - **Sideways too** - phones and tablets
 - **The widget** - the sky picture for the weather, the temperature, the next hours and the week. It keeps the last forecast when you're offline and fills in by itself when the internet comes back
+- **The temperature in your status bar** - a quiet card that stays in your notifications: the temperature right up top in the status bar, and pulled down, feels-like, high and low, wind, the chance of rain, the next three hours and the next three days. It updates itself about every 15 minutes (and when you open the app) - no button to press. It shows on the lock screen too. It rides on the widget, so put the widget on your home screen for it
 
 ## Where the weather comes from
 

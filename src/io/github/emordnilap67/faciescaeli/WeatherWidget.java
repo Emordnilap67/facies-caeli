@@ -48,15 +48,19 @@ public class WeatherWidget extends AppWidgetProvider {
                         answer = get(link);
                         new JSONObject(answer).getJSONObject("current"); place.edit().putString("last", answer).putLong("when", System.currentTimeMillis()).apply();
                     } catch (Exception e) {
-                        try { JobScheduler jobs = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);                        jobs.schedule(new JobInfo.Builder(1, new ComponentName(context, Again.class))
+                        try { JobScheduler jobs = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+                        jobs.schedule(new JobInfo.Builder(1, new ComponentName(context, Again.class))
                                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setMinimumLatency(60000).build()); } catch (Exception no) { }
-                        answer = place.getString("last", null);                        if (answer == null) throw e;
+                        answer = place.getString("last", null);
+                        if (answer == null) throw e;
                         String when = new SimpleDateFormat("h:mm a", Locale.ENGLISH).format(place.getLong("when", 0));
                         view.setTextViewText(R.id.place, place.getString("name", "Winnipeg") + " · " + when);
                     }
                     JSONObject data = new JSONObject(answer);
-                    JSONObject now = data.getJSONObject("current");                    JSONObject hourly = data.getJSONObject("hourly");
+                    JSONObject now = data.getJSONObject("current");
+                    JSONObject hourly = data.getJSONObject("hourly");
                     JSONObject daily = data.getJSONObject("daily");
+                    try { Ongoing.show(context, data); } catch (Exception no) { }
                     int code = now.getInt("weather_code");
                     boolean day = now.getInt("is_day") == 1;
 
