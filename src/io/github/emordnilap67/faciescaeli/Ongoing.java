@@ -5,7 +5,8 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.job.JobInfo;
-import android.app.job.JobScheduler;import android.appwidget.AppWidgetManager;
+import android.app.job.JobScheduler;
+import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -81,11 +82,11 @@ public class Ongoing {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .build();
-        bar.notify(1, note);
+        if (Settings.barOn(context)) bar.notify(1, note); else bar.cancel(1);
 
         JobScheduler jobs = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (jobs.getPendingJob(2) == null) jobs.schedule(new JobInfo.Builder(2, new ComponentName(context, Again.class))
-                .setPeriodic(15 * 60 * 1000).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build());
+                .setPeriodic(Settings.every(context) * 60 * 1000).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build());
     }
 
     static Icon number(String text) {
@@ -112,5 +113,15 @@ public class Ongoing {
 
     static void refresh(Context context) {
         try { again(context).send(); } catch (Exception no) { }
+    }
+
+    static void rebook(Context context) {
+        ((JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE)).cancel(2);
+        refresh(context);
+    }
+
+    static void switched(Context context) {
+        if (Settings.barOn(context)) refresh(context);
+        else ((NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(1);
     }
 }

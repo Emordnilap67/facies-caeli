@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class MainActivity extends Activity {
-      WebView page;
+    WebView page;
     Location fresh;
 
     @Override
@@ -27,8 +27,11 @@ public class MainActivity extends Activity {
         page = new WebView(this);
         page.getSettings().setJavaScriptEnabled(true);
         page.setBackgroundColor(0xFF0B1A2E);
-              page.addJavascriptInterface(new Where(), "Phone");
+        page.addJavascriptInterface(new Where(), "Phone");
+        page.addJavascriptInterface(new Settings(this), "Settings");
         page.loadUrl("file:///android_asset/index.html");
+
+        Popup.book(this);
 
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(0xFF0B1A2E);
@@ -43,7 +46,8 @@ public class MainActivity extends Activity {
         frame.addView(page);
         setContentView(frame);
 
-        if (checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != PackageManager.PERMISSION_GRANTED || checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+        if (checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") != PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[] {"android.permission.ACCESS_COARSE_LOCATION", "android.permission.POST_NOTIFICATIONS"}, 1);
         } else {
             findMe();

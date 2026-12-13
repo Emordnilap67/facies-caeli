@@ -1,0 +1,29 @@
+#daypage { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 3; padding: 18px 14px 40px; box-sizing: border-box; overflow-y: auto; background: rgba(8, 14, 30, 0.95); backdrop-filter: blur(16px); transform: translateX(100%); transition: transform 0.35s ease; text-shadow: none; }
+#daypage.open { transform: none; }
+.dphead { display: flex; align-items: center; gap: 8px; margin: 0 4px 14px; }
+#dptitle { flex: 1; }
+#dptitle h2 { margin: 0; font-size: 28px; text-align: left; }
+#dptitle small { font-size: 13px; opacity: 0.75; }
+.dpx { flex: 0 0 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(255, 255, 255, 0.12); }
+.dpx.off { opacity: 0.25; pointer-events: none; }
+.dpcard { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+.dptop { display: flex; align-items: center; gap: 14px; }
+.dpicon { font-size: 54px; }
+.dptop b { font-size: 13px; letter-spacing: 1px; opacity: 0.8; }
+.dpbig { font-size: 40px; font-weight: bold; line-height: 1.1; }
+.dptop small { font-size: 14px; opacity: 0.8; }
+.dpsaid { font-size: 15px; line-height: 1.45; margin: 12px 0 0; }
+.dpfacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.dpfacts div, .dpsun div { background: rgba(0, 0, 0, 0.25); border-radius: 12px; padding: 8px 10px; }
+.dpfacts small, .dpsun small { display: block; font-size: 12px; opacity: 0.75; }
+.dpfacts b { font-size: 16px; }
+.dpfacts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.dplabel { margin: 4px 6px 8px; font-size: 13px; letter-spacing: 1px; opacity: 0.75; text-transform: uppercase; }
+#dayhours { display: flex; overflow-x: auto; gap: 6px; padding: 12px 6px; margin-bottom: 10px; background: rgba(0, 0, 0, 0.3); border-radius: 16px; scrollbar-width: none; }
+.dpsun { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; }
+.dpsun b { font-size: 18px; }
+.dpwait { text-align: center; opacity: 0.8; margin-top: 40px; }
+
+#week .dtop::after, #two .dtop::after { content: "›"; font-size: 20px; opacity: 0.5; }
+#week .day:active, #two .day:active { background: rgba(var(--glow), 0.3); }
+@media (orientation: landscape) { #daypage { padding: 14px 8%; } #daycards { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; } }

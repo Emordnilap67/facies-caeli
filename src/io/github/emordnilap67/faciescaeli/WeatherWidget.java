@@ -3,7 +3,8 @@ package io.github.emordnilap67.faciescaeli;
 import android.app.PendingIntent;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
-import android.content.ComponentName;import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
@@ -21,7 +22,7 @@ import org.json.JSONObject;
 public class WeatherWidget extends AppWidgetProvider {
 
     static final String LINK = ""
-  + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day"
+            + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day"
             + "&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,is_day"
             + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise"
             + "&timezone=auto&forecast_days=7";
@@ -46,11 +47,16 @@ public class WeatherWidget extends AppWidgetProvider {
                     String answer;
                     try {
                         answer = get(link);
-                        new JSONObject(answer).getJSONObject("current"); place.edit().putString("last", answer).putLong("when", System.currentTimeMillis()).apply();
+                        new JSONObject(answer).getJSONObject("current");
+                        place.edit().putString("last", answer).putLong("when", System.currentTimeMillis()).apply();
                     } catch (Exception e) {
-                        try { JobScheduler jobs = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-                        jobs.schedule(new JobInfo.Builder(1, new ComponentName(context, Again.class))
-                                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setMinimumLatency(60000).build()); } catch (Exception no) { }
+
+                        try {
+                            JobScheduler jobs = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+                            jobs.schedule(new JobInfo.Builder(1, new ComponentName(context, Again.class))
+                                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setMinimumLatency(60000).build());
+                        } catch (Exception no) { }
+
                         answer = place.getString("last", null);
                         if (answer == null) throw e;
                         String when = new SimpleDateFormat("h:mm a", Locale.ENGLISH).format(place.getLong("when", 0));
@@ -63,6 +69,8 @@ public class WeatherWidget extends AppWidgetProvider {
                     try { Ongoing.show(context, data); } catch (Exception no) { }
                     int code = now.getInt("weather_code");
                     boolean day = now.getInt("is_day") == 1;
+
+                    Popup.check(context);
 
                     view.setImageViewResource(R.id.sky, sky(code, day));
 
@@ -80,7 +88,7 @@ public class WeatherWidget extends AppWidgetProvider {
                     items.addItem(0, top);
 
                     RemoteViews week = new RemoteViews(app, R.layout.days);
-                                      week.removeAllViews(R.id.days);
+                    week.removeAllViews(R.id.days);
                     SimpleDateFormat date = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
                     SimpleDateFormat dayName = new SimpleDateFormat("EEE", Locale.ENGLISH);
                     for (int d = 0; d < 7; d++) {
