@@ -6,6 +6,7 @@ async function dayFetch() {
     "&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,rain,snowfall,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day" +
     "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,uv_index_max,weather_code,precipitation_probability_max&timezone=auto&forecast_days=16";
   dayData = await (await fetch(link)).json();
+  wholeMinutes(dayData);
   dayFor = lat + "," + lon;
   dayWhen = Date.now();
   dayEc = null;

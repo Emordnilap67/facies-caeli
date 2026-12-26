@@ -25,6 +25,11 @@ import org.json.JSONObject;
 public class Popup extends BroadcastReceiver {
     static final String RING = "io.github.emordnilap67.faciescaeli.FORECAST";
 
+    static void checkNow(Context context) {
+        try { warnings(context); } catch (Exception no) { }
+        try { wet(context); } catch (Exception no) { }
+    }
+
     @Override
     public void onReceive(final Context context, Intent why) {
         book(context);
@@ -51,6 +56,9 @@ public class Popup extends BroadcastReceiver {
         when.set(Calendar.SECOND, 0);
         when.set(Calendar.MILLISECOND, 0);
         if (when.getTimeInMillis() < System.currentTimeMillis() + 60000) when.add(Calendar.DAY_OF_YEAR, 1);
+        int every = Integer.parseInt(setting(context, "popEvery", "0"));
+        long step = every * 60000L, off = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis());
+        if (every > 0) when.setTimeInMillis(((System.currentTimeMillis() + off) / step + 1) * step - off);
         if (Build.VERSION.SDK_INT >= 31 && !alarms.canScheduleExactAlarms()) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when.getTimeInMillis(), ring);
         else alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when.getTimeInMillis(), ring);
     }
@@ -96,7 +104,7 @@ public class Popup extends BroadcastReceiver {
     }
 
     static void warnings(Context context) throws Exception {
-        if (!on(context, "popWarn", "on")) return;
+        if (!on(context, "popWarn", "on") || !on(context, "pops", "on")) return;
         SharedPreferences place = context.getSharedPreferences("place", Context.MODE_PRIVATE);
         SharedPreferences told = context.getSharedPreferences("told", Context.MODE_PRIVATE);
         double lat = Double.parseDouble(place.getString("lat", "49.8951")), lon = Double.parseDouble(place.getString("lon", "-97.1384"));
@@ -139,7 +147,7 @@ public class Popup extends BroadcastReceiver {
     }
 
     static void wet(Context context) throws Exception {
-        if (!on(context, "popWet", "on")) return;
+        if (!on(context, "popWet", "on") || !on(context, "pops", "on")) return;
         SharedPreferences place = context.getSharedPreferences("place", Context.MODE_PRIVATE);
         SharedPreferences told = context.getSharedPreferences("told", Context.MODE_PRIVATE);
         JSONObject quarters = new JSONObject(WeatherWidget.get("https://api.open-meteo.com/v1/forecast?latitude=" + place.getString("lat", "49.8951")
@@ -173,6 +181,7 @@ public class Popup extends BroadcastReceiver {
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                 .setAutoCancel(true)
+                .setOnlyAlertOnce(id == 3 && !setting(context, "popEvery", "0").equals("0"))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .build());
     }

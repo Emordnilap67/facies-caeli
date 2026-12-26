@@ -3,6 +3,7 @@
 <head>
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="css/day.css">
+<script src="js/fixes.js"></script>
 <link rel="stylesheet" href="css/settings.css">
 <style>
 body { background:#0B1A2E center / cover no-repeat; min-height: 100vh; margin: 0; color: white; font-family: sans-serif; text-shadow: 0 1px 6px black; }
@@ -169,6 +170,7 @@ async function showWeather() {
   let link = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,relative_humidity_2m,dew_point_2m,visibility,uv_index,cloud_cover&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability,is_day,pressure_msl&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,weather_code,precipitation_probability_max,snowfall_sum,rain_sum,wind_gusts_10m_max,daylight_duration&minutely_15=precipitation,snowfall&timezone=auto&forecast_days=16";
   let answer = await fetch(link);
   let data = await answer.json();
+  wholeMinutes(data);
   let temp = data.current.temperature_2m;
   document.getElementById("temp").textContent = icon(data.current.weather_code, data.current.is_day == 1) + " " + Math.round(temp) + "°";
   document.getElementById("feels").textContent = "Feels like " + Math.round(data.current.apparent_temperature) + "°";
@@ -186,7 +188,7 @@ async function showWeather() {
   }
   document.getElementById("hours").innerHTML = strip;
   let quarter = data.minutely_15, qi = 0;
-  while (quarter.time[qi] != data.current.time) qi++;
+  while (quarter.time[qi] != data.current.time && qi < quarter.time.length) qi++;
   let ring = "", wetFrom = -1, wetTo = -1, anySnow = false;
   for (let m = 0; m < 60; m++) {
     let k = qi + Math.floor(m / 15);
@@ -414,7 +416,7 @@ function glow(code) {
   if ((code >= 71 && code <= 77) || code == 85 || code == 86) return "235, 240, 255";
   return "110, 140, 210";
 }
-showWeather();
+showWeather().then(weatherOk, weatherFailed);
 </script>
 <script src="js/day.js"></script>
 <script src="js/settings.js"></script>

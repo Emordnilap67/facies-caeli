@@ -11,11 +11,12 @@ So this is my weather app. I wrote it myself, one piece at a time, learning the 
 - **14 Days** - two weeks, day and night pictures, snow in cm or rain in mm, and how next week compares to this one
 - **Tap a day** - any day on 7 Days or 14 Days opens its own page: a Day card and a Night card (the high or low, feels like, the chance, how much snow or rain, wind, gusts, cloud, UV), Environment Canada's words for the next week or so, that day's hours, and sunrise, sunset and daylight. Swipe or tap the arrows for the next day
 - **Environment Canada** - in Canada, the measured temperature at the nearest station, wind chill or humidex, the normal high and low, the forecasters' own words for tonight, and their warnings as a banner when there is one
+- **No internet?** - it says so, shows the last weather it had if it's open, and tries again by itself
 - **The sky moves** - the background matches the weather: snow falls, rain streaks, stars twinkle at night, clouds drift
 - **Sideways too** - phones and tablets
 - **The widget** - the sky picture for the weather, the temperature, the next hours and the week. It keeps the last forecast when you're offline and fills in by itself when the internet comes back
-- **The temperature in your status bar** - a quiet card that stays in your notifications: the temperature right up top in the status bar, and pulled down, feels-like, high and low, wind, the chance of rain, the next three hours and the next three days. It updates itself every 15 minutes, or as often as you pick in Settings (and when you open the app) - no button to press. It shows on the lock screen too. It rides on the widget, so put the widget on your home screen for it
-- **Settings** - the ⚙ at the end of the tabs (or swipe to it - the pages go round): the status bar card on or off, how often it updates (15 minutes to 3 hours), pop-ups - the forecast at a time you pick, Environment Canada warnings and rain or snow starting - and quiet hours with no pop-ups
+- **The temperature in your status bar** - a quiet card that stays in your notifications: the temperature right up top in the status bar, and pulled down, feels-like, high and low, wind, the chance of rain, the next three hours and the next three days. It updates itself every 15 minutes (and when you open the app) - no button to press. It shows on the lock screen too, and it works without the widget
+- **Settings** - the ⚙ at the end of the tabs (or swipe to it - the pages go round): the status bar card on or off, forecast pop-ups every 15 minutes to 3 hours or once a day at a time you pick, one switch for all the other pop-ups (Environment Canada warnings, rain or snow starting) with a switch for each, and quiet hours with no pop-ups
 
 ## Where the weather comes from
 

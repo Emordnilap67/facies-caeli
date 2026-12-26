@@ -27,6 +27,8 @@ public class WeatherWidget extends AppWidgetProvider {
             + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise"
             + "&timezone=auto&forecast_days=7";
 
+    @Override public void onReceive(Context context, Intent intent) { int[] ids = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS); if (AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(intent.getAction()) && (ids == null || ids.length == 0)) onUpdate(context, AppWidgetManager.getInstance(context), new int[0]); else super.onReceive(context, intent); }
+
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         PendingResult done = goAsync();
@@ -59,7 +61,7 @@ public class WeatherWidget extends AppWidgetProvider {
 
                         answer = place.getString("last", null);
                         if (answer == null) throw e;
-                        String when = new SimpleDateFormat("h:mm a", Locale.ENGLISH).format(place.getLong("when", 0));
+                        String when = new SimpleDateFormat(android.text.format.DateUtils.isToday(place.getLong("when", 0)) ? "h:mm a" : "EEE h:mm a", Locale.ENGLISH).format(place.getLong("when", 0));
                         view.setTextViewText(R.id.place, place.getString("name", "Winnipeg") + " · " + when);
                     }
                     JSONObject data = new JSONObject(answer);
@@ -69,8 +71,6 @@ public class WeatherWidget extends AppWidgetProvider {
                     try { Ongoing.show(context, data); } catch (Exception no) { }
                     int code = now.getInt("weather_code");
                     boolean day = now.getInt("is_day") == 1;
-
-                    Popup.check(context);
 
                     view.setImageViewResource(R.id.sky, sky(code, day));
 
@@ -94,7 +94,7 @@ public class WeatherWidget extends AppWidgetProvider {
                     for (int d = 0; d < 7; d++) {
                         RemoteViews column = new RemoteViews(app, R.layout.day);
                         String name = dayName.format(date.parse(daily.getJSONArray("time").getString(d)));
-                        column.setTextViewText(R.id.dname, d == 0 ? "Today" : name);
+                        column.setTextViewText(R.id.dname, d == 0 ? (date.format(new java.util.Date()).equals(daily.getJSONArray("time").getString(0)) ? "Today" : name) : name);
                         column.setTextViewText(R.id.dicon, icon(daily.getJSONArray("weather_code").getInt(d), true));
                         column.setTextViewText(R.id.dhigh, deg(daily.getJSONArray("temperature_2m_max").getDouble(d)));
                         column.setTextViewText(R.id.dlow, deg(daily.getJSONArray("temperature_2m_min").getDouble(d)));
@@ -139,6 +139,7 @@ public class WeatherWidget extends AppWidgetProvider {
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
                 manager.updateAppWidget(ids, view);
+                Popup.checkNow(context);
                 done.finish();
             }
         }).start();

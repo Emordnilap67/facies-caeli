@@ -1,3 +1,16 @@
+**Facies Caeli 1.3**
+
+Alright, so this one's the pop-up switches and a whole bunch of bug fixes.
+
+- **Forecasts, your way** - a forecast pop-up every 15 minutes, 30 minutes, 1, 2 or 3 hours, or once a day at a time you pick. It pops up once, and then only the numbers change, no buzzing at you every time. Or just turn it off
+- **One switch for the pop-ups** - warnings and rain or snow, all off with one tap, and all. Each one still has its own switch
+- **It always updates every 15 minutes now** - the widget, the status bar, all of it. The old "how often" setting's gone
+- **You don't need the widget anymore** - the status bar temperature and the pop-ups work without it on your home screen
+- **Back works right** - Back closes the day page or Settings first, then goes to Today, and only then leaves the app
+- **Coming back gets you new weather** - it used to just sit there with the old numbers
+- **No internet doesn't leave you hanging** - it used to say "Loading..." forever. Now it tells you, and it tries again by itself
+- **Little stuff** - daylight doesn't say "8 h 60 m" anymore, the widget says which day its saved forecast is from, and tapping the widget doesn't open a second copy of the app
+
 **Facies Caeli 1.2**
 
 Alright, so this one's the settings, the pop-ups, and tapping a day.

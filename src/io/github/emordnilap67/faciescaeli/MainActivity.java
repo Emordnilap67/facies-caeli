@@ -20,6 +20,17 @@ public class MainActivity extends Activity {
     WebView page;
     Location fresh;
 
+    @Override public void onBackPressed() {
+        Back.press(this, page);
+    }
+
+    @Override protected void onRestart() {
+        super.onRestart();
+        page.evaluateJavascript("weather();", null);
+        findMe();
+        Ongoing.refresh(this);
+    }
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -30,6 +41,7 @@ public class MainActivity extends Activity {
         page.addJavascriptInterface(new Where(), "Phone");
         page.addJavascriptInterface(new Settings(this), "Settings");
         page.loadUrl("file:///android_asset/index.html");
+        Back.listen(this, page);
 
         Popup.book(this);
 
@@ -68,7 +80,7 @@ public class MainActivity extends Activity {
                 public void accept(Location spot) {
                     if (spot == null) return;
                     fresh = spot;
-                    page.evaluateJavascript("showWeather();", null);
+                    page.evaluateJavascript("weather();", null);
                 }
             });
         } catch (Exception e) { }

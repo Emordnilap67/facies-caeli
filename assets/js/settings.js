@@ -16,16 +16,17 @@ function quietLine() {
 }
 function drawSettings() {
   let on = setting("quiet", "off") == "on";
+  let forecasts = setting("popDay", "off") == "on", pops = setting("pops", "on") == "on";
   document.getElementById("setlist").innerHTML =
     '<div class="setcard"><div class="setrow"><div><b>🌡️ Status bar</b><small>' + barLine() + '</small></div>' +
     '<div class="switch' + (setting("bar", "on") == "on" ? ' yes' : '') + '" onclick="flipBar()"><i></i></div></div></div>' +
-    '<div class="setcard"><div class="setrow"><div><b>🔄 Updates</b><small>' + everyLine() + '</small></div></div>' +
-    '<div class="chips">' + chip(15, "15 min") + chip(30, "30 min") + chip(60, "1 h") + chip(120, "2 h") + chip(180, "3 h") + '</div></div>' +
-    '<div class="setcard"><div class="setrow"><div><b>🔔 Pop-ups</b><small>On your screen for a moment, then with your notifications</small></div></div>' +
-    popRow("popDay", "off", "☀️ Forecast", popLine()) +
-    '<div class="settimes' + (setting("popDay", "off") == "on" ? '' : ' dim') + '"><label>Every day at<input type="time" id="popAt" value="' + setting("popAt", "07:00") + '" onchange="pickTime(this); drawSettings()"></label></div>' +
+    '<div class="setcard"><div class="setrow"><div><b>☀️ Forecasts</b><small>' + popLine() + '</small></div><div class="switch' + (forecasts ? ' yes' : '') + '" onclick="flipPop(\'popDay\', \'off\')"><i></i></div></div>' +
+    '<div class="chips"' + dim(forecasts) + '>' + chip(15, "15 min") + chip(30, "30 min") + chip(60, "1 h") + chip(120, "2 h") + chip(180, "3 h") + chip(0, "Daily") + '</div>' +
+    (setting("popEvery", "0") == "0" ? '<div class="settimes"' + dim(forecasts) + '><label>Every day at<input type="time" id="popAt" value="' + setting("popAt", "07:00") + '" onchange="pickTime(this); drawSettings()"></label></div>' : '') + '</div>' +
+    '<div class="setcard"><div class="setrow"><div><b>🔔 Pop-ups</b><small>' + (pops ? 'On your screen for a moment, then with your notifications' : 'Off - no warnings, no rain or snow pop-ups') + '</small></div>' +
+    '<div class="switch' + (pops ? ' yes' : '') + '" onclick="flipPop(\'pops\', \'on\')"><i></i></div></div><div' + dim(pops) + '>' +
     popRow("popWarn", "on", "⚠️ Weather warnings", "Environment Canada's, for where you are") +
-    popRow("popWet", "on", "🌧️ Rain or snow starting", "When it starts within the hour") + '</div>' +
+    popRow("popWet", "on", "🌧️ Rain or snow starting", "When it starts within the hour") + '</div></div>' +
     '<div class="setcard"><div class="setrow"><div><b>🌙 Quiet hours</b><small id="quietline">' + quietLine() + '</small></div>' +
     '<div class="switch' + (on ? ' yes' : '') + '" onclick="flipQuiet()"><i></i></div></div>' +
     '<div class="settimes' + (on ? '' : ' dim') + '">' +
@@ -34,16 +35,18 @@ function drawSettings() {
 }
 
 function everyLine() {
-  let m = Number(setting("every", "15")), say = m < 60 ? m + " min" : m == 60 ? "hour" : m / 60 + " hours";
-  return "Widget, status bar and pop-up checks: every " + say + (m == 15 ? " (Android's quickest)" : m <= 60 ? " - saves battery" : " - saves battery, but rain or snow pop-ups may come late");
+  let m = Number(setting("popEvery", "0")), say = m < 60 ? m + " min" : m == 60 ? "hour" : m / 60 + " hours";
+  return "Every " + say + " - it pops up once, then only its numbers change, no buzz";
 }
 function chip(minutes, name) {
-  return '<div class="' + (setting("every", "15") == String(minutes) ? 'yes' : '') + '" onclick="pickEvery(' + minutes + ')">' + name + '</div>';
+  return '<div class="' + (setting("popEvery", "0") == String(minutes) ? 'yes' : '') + '" onclick="pickEvery(' + minutes + ')">' + name + '</div>';
 }
 function pickEvery(minutes) {
-  saveSetting("every", String(minutes));
+  saveSetting("popEvery", String(minutes));
   drawSettings();
 }
+
+function dim(on) { return on ? '' : ' style="opacity: 0.35; pointer-events: none"'; }
 
 function popRow(key, fallback, name, line) {
   return '<div class="setrow" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1)"><div><b>' + name + '</b><small>' + line + '</small></div>' +
@@ -51,6 +54,7 @@ function popRow(key, fallback, name, line) {
 }
 function popLine() {
   if (setting("popDay", "off") != "on") return "Off";
+  if (setting("popEvery", "0") != "0") return everyLine();
   return (setting("popAt", "07:00") >= "15:00" ? "Tomorrow's" : "Today's") + " weather at " + clock(setting("popAt", "07:00"));
 }
 function flipPop(key, fallback) {
@@ -94,6 +98,8 @@ document.addEventListener("touchend", function (e) {
   if (open && dx < 0) { closeSettings(); go(0); }
   if (!open && dx > 0 && tab == 0) openSettings();
 }, true);
+
+if (setting("every", "15") != "15") saveSetting("every", "15");
 
 (function () {
   let gear = document.createElement("div");
