@@ -4,6 +4,10 @@
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="css/day.css">
 <script src="js/fixes.js"></script>
+<link rel="stylesheet" href="css/graphs.css">
+<link rel="stylesheet" href="css/leaflet.css">
+<link rel="stylesheet" href="css/maps.css">
+<link rel="stylesheet" href="css/air.css">
 <link rel="stylesheet" href="css/settings.css">
 <style>
 body { background:#0B1A2E center / cover no-repeat; min-height: 100vh; margin: 0; color: white; font-family: sans-serif; text-shadow: 0 1px 6px black; }
@@ -40,6 +44,7 @@ h2 { text-align: center; font-size: 32px; margin-top: 40px; }
 .on span { max-width: 80px; opacity: 1; margin-left: 6px; }
 body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(rgba(5, 10, 25, 0), rgba(5, 10, 25, 0.85)); pointer-events: none; z-index: 1; }
 .tabs { z-index: 2; }
+@media (orientation: portrait) { .tabs { gap: 2px; padding: 5px; } .tab { padding: 10px 9px; font-size: 19px; } }
 .day { background: rgba(0, 0, 0, 0.35); border-radius: 16px; padding: 10px 12px; margin: 0 12px 8px; }
 .dtop { display: flex; align-items: center; gap: 8px; font-size: 16px; }
 .dtop b { width: 52px; }
@@ -160,6 +165,7 @@ h1 { margin-top: 2px; }
   <div class="tab" onclick="go(1)">🗓️<span>7 Days</span></div>
   <div class="tab" onclick="go(2)">📅<span>14 Days</span></div>
   <div class="tab" onclick="go(3)">🗺️<span>Maps</span></div>
+  <div class="tab" onclick="openGraphs('temp')">📈<span>Graphs</span></div>
 </div>
 <script>
 let lat = 49.8951, lon = -97.1384, place = "Winnipeg";
@@ -191,7 +197,7 @@ async function showWeather() {
   while (quarter.time[qi] != data.current.time && qi < quarter.time.length) qi++;
   let ring = "", wetFrom = -1, wetTo = -1, anySnow = false;
   for (let m = 0; m < 60; m++) {
-    let k = qi + Math.floor(m / 15);
+    let k = qi + 1 + Math.floor(m / 15);
     let white = quarter.snowfall[k] > 0, wet = white || quarter.precipitation[k] > 0;
     if (wet) { if (wetFrom < 0) wetFrom = m; wetTo = m; if (white) anySnow = true; }
     ring += '<i class="' + (white ? "snow" : wet ? "rain" : "") + '" style="transform: rotate(' + m * 6 + 'deg)"></i>';
@@ -397,6 +403,7 @@ function moving(code, day) {
   document.getElementById("sky").innerHTML = fx;
 }
 let tab = 0, x0 = 0, y0 = 0;
+function hoursSlide() { let h = document.getElementById("hours"); return h.scrollWidth > h.clientWidth; }
 function go(n) {
   tab = n;
   let tabs = document.querySelectorAll(".tab");
@@ -406,7 +413,7 @@ function go(n) {
 }
 document.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; });
 document.addEventListener("touchend", function (e) {
-  if (e.target.closest("#hours")) return;
+  if (e.target.closest("#hours") && hoursSlide()) return;
   let dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
   if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) go(Math.min(3, Math.max(0, tab + (dx < 0 ? 1 : -1))));
 });
@@ -418,7 +425,27 @@ function glow(code) {
 }
 showWeather().then(weatherOk, weatherFailed);
 </script>
+<script>
+let clockLine = document.createElement("p");
+clockLine.id = "clock";
+clockLine.style.cssText = "text-align: center; font-size: 20px; font-weight: bold; margin: 2px 0;";
+document.querySelector("h1").after(clockLine);
+function showClock() {
+  let now = new Date();
+  clockLine.textContent = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " · " + now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+showClock();
+setInterval(showClock, 1000);
+</script>
 <script src="js/day.js"></script>
+<script src="js/graphs.js"></script>
+<script src="js/air.js"></script>
+<script src="js/leaflet.js"></script>
+<script src="js/layers.js"></script>
+<script src="js/towns.js"></script>
+<script src="js/land.js"></script>
+<script src="js/radar.js"></script>
+<script src="js/maps.js"></script>
 <script src="js/settings.js"></script>
 </body>
 </html>

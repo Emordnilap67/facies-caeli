@@ -11,6 +11,8 @@ function weatherOk() {
   clearTimeout(weatherTimer);
   let note = document.getElementById("offline");
   if (note) note.remove();
+  if (window.airFresh) airFresh();
+  if (document.querySelector("#graphpage.open")) graphFresh();
 
   let day = document.getElementById("daypage");
   if (day && day.classList.contains("open")) {
@@ -50,6 +52,8 @@ window.addEventListener("online", function () {
 
 function goBack() {
   let day = document.getElementById("daypage"), set = document.getElementById("settings");
+  if (document.querySelector("#airpage.open")) { closeAir(); return true; }
+  if (document.querySelector("#graphpage.open")) { closeGraphs(); return true; }
   if (day && day.classList.contains("open")) { closeDay(); return true; }
   if (set && set.classList.contains("open")) { closeSettings(); return true; }
   if (tab != 0) { go(0); return true; }

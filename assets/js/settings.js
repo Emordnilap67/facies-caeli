@@ -88,13 +88,12 @@ function closeSettings() {
 document.addEventListener("touchend", function (e) {
   let dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
 
-  if (e.target.closest("#hours")) return;
+  if (e.target.closest("#hours") && hoursSlide()) return;
   if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
   let open = document.getElementById("settings").classList.contains("open");
-  if (open && dx > 0) closeSettings();
-  if (!open && dx < 0 && tab == 3) openSettings();
+  if (open && dx > 0) { go(3); graphsUnder(); closeSettings(); }
+  if (!open && dx < 0 && tab == 3) openGraphs(graphKind);
 
-  if (open && dx > 0) go(3);
   if (open && dx < 0) { closeSettings(); go(0); }
   if (!open && dx > 0 && tab == 0) openSettings();
 }, true);

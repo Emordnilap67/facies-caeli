@@ -1,3 +1,19 @@
+**Facies Caeli 1.4**
+
+Alright, so this one's the big one. It's got maps now, and air quality, and graphs.
+
+- **Maps.** There's a radar that shows you what's falling: rain goes from green to red, snow is blue, ice is pink and a mix is purple. It goes two hours back and about an hour ahead. Then there's the next 2 days, what fell in 24 hours, the snow to come, clouds, satellite, temperature, wind with lines that move, smoke and fires, warnings, and lightning. Press play or drag the bar
+- **Tap anywhere on the map** and a card opens with the temperature, feels like, wind and humidity there, and a warning if there is one. Drag the bar and the card changes with the time
+- **Air quality.** There's a card on Today with the number from 1 to 10+ and how risky it is. Tap it and you get the advice, the hours ahead, and what's actually in the air
+- **Graphs.** Temperature, rain or snow, wind, humidity and UV for the next 48 hours, and the next 4 hours of rain or snow in 15 minute steps. They've got their own tab, and you can swipe to them
+- **The time.** There's a clock under the name of the place, and one on the widget too
+- **Tablets held sideways** show all 24 hours in three rows, so you don't have to scroll for them
+- **Fixed** the wheel, because it was 15 minutes late. And with no internet, the widget says when its forecast is from, so you don't mix it up with the clock
+
+By the way, the maps are made for Canada and the United States close to it, because the weather on them comes from Environment Canada. Anywhere else you still get the land and the water, but not much weather on it. And the card and the radar come from two different places, so sometimes the card says cloudy when the radar shows a little snow.
+
+So yeah, just put it over the old one.
+
 **Facies Caeli 1.3**
 
 Alright, so this one's the pop-up switches and a whole bunch of bug fixes.

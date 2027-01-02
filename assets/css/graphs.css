@@ -1,0 +1,43 @@
+#graphpage { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 3; padding: 18px 14px 40px; box-sizing: border-box; overflow-y: auto; background: rgba(8, 14, 30, 0.95); backdrop-filter: blur(16px); transform: translateX(100%); transition: transform 0.35s ease; text-shadow: none; }
+#graphpage.open { transform: none; }
+#gptitle { flex: 1; }
+#gptitle h2 { margin: 0; font-size: 28px; text-align: left; }
+#gptitle small { font-size: 13px; opacity: 0.75; }
+
+#gpicks { display: flex; gap: 6px; margin-bottom: 12px; }
+#gpicks div { flex: 1; padding: 7px 0; border-radius: 12px; text-align: center; font-size: 19px; background: rgba(255, 255, 255, 0.1); }
+#gpicks small { display: block; margin-top: 2px; font-size: 11px; }
+#gpicks .yes { background: rgb(var(--glow)); color: #10131A; font-weight: bold; }
+.gsay { margin: 0 0 8px; font-size: 15px; line-height: 1.45; }
+.gkey { margin: 0 0 6px; font-size: 13px; opacity: 0.85; }
+.gkey i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin: 0 6px 0 0; vertical-align: -1px; }
+.gkey span { margin-right: 16px; white-space: nowrap; }
+
+#gscroll { overflow-x: auto; scrollbar-width: none; }
+#gscroll svg { display: block; }
+#g4 svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+#graphpage svg text { fill: white; font-size: 13px; text-anchor: middle; }
+#graphpage svg .gtime { font-size: 12px; opacity: 0.7; }
+#graphpage svg .gday { font-size: 12px; font-weight: bold; text-anchor: start; }
+#graphpage svg .gicon { font-size: 18px; }
+.gmid { stroke: rgba(255, 255, 255, 0.3); stroke-dasharray: 3 4; }
+.gbase { stroke: rgba(255, 255, 255, 0.25); }
+.gline { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.gdash { stroke-dasharray: 2 7; }
+.garrow { fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+
+@media (orientation: landscape) and (min-height: 560px) {
+  body #hours { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1vh 6px; overflow: visible; padding: 1.4vh 10px; margin: 0 0 1.4vh; }
+  body #hours .hour { font-size: 1.9vh; line-height: 1.3; }
+  body #hours .hicon { font-size: 3.6vh; }
+  body #hours .htemp { font-size: 2.8vh; }
+  body #cards { gap: 1.2vh; }
+  body #cards .card { padding: 1.3vh 14px; font-size: 1.9vh; }
+  body #cards .card b { font-size: 1.8vh; }
+  body #cards .big { font-size: 2.8vh; }
+}
+
+#graphlink { width: max-content; margin: 0 auto 12px; padding: 8px 18px; border-radius: 18px; font-size: 14px; font-weight: bold; background: rgba(0, 0, 0, 0.35); }
+#graphlink:active, #wheel:active { background: rgba(var(--glow), 0.3); }
+#wheel { border-radius: 50%; }
+@media (orientation: landscape) { #graphpage { padding: 14px 8%; } #graphlink { grid-area: 4 / 2; align-self: start; margin: 8px auto 0; } }

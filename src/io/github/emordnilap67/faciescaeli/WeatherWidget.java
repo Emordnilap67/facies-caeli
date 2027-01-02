@@ -27,7 +27,13 @@ public class WeatherWidget extends AppWidgetProvider {
             + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise"
             + "&timezone=auto&forecast_days=7";
 
-    @Override public void onReceive(Context context, Intent intent) { int[] ids = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS); if (AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(intent.getAction()) && (ids == null || ids.length == 0)) onUpdate(context, AppWidgetManager.getInstance(context), new int[0]); else super.onReceive(context, intent); }
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        int[] ids = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS);
+        if (AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(intent.getAction()) && (ids == null || ids.length == 0))
+            onUpdate(context, AppWidgetManager.getInstance(context), new int[0]);
+        else super.onReceive(context, intent);
+    }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
@@ -62,7 +68,7 @@ public class WeatherWidget extends AppWidgetProvider {
                         answer = place.getString("last", null);
                         if (answer == null) throw e;
                         String when = new SimpleDateFormat(android.text.format.DateUtils.isToday(place.getLong("when", 0)) ? "h:mm a" : "EEE h:mm a", Locale.ENGLISH).format(place.getLong("when", 0));
-                        view.setTextViewText(R.id.place, place.getString("name", "Winnipeg") + " · " + when);
+                        view.setTextViewText(R.id.place, place.getString("name", "Winnipeg") + " · from " + when);
                     }
                     JSONObject data = new JSONObject(answer);
                     JSONObject now = data.getJSONObject("current");
@@ -139,6 +145,7 @@ public class WeatherWidget extends AppWidgetProvider {
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
                 manager.updateAppWidget(ids, view);
+
                 Popup.checkNow(context);
                 done.finish();
             }
