@@ -6,6 +6,7 @@
   text-shadow: 0 0 3px #16181C, 0 0 3px #16181C, 1px 1px 2px #16181C, -1px -1px 2px #16181C, 1px -1px 2px #16181C, -1px 1px 2px #16181C; }
 .mappart { width: 0 !important; height: 0 !important; }
 .mappart b { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; color: #A4A9B3; letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 0 3px #16181C, 0 0 3px #16181C; }
+.mappart.big b { color: #D3D7DE; }
 .maptown.me b { left: 16px; }
 .maptown.me::before { display: none; }
 .maptown::before { content: ""; position: absolute; left: -4px; top: -4px; width: 6px; height: 6px; border: 1.5px solid #C9CDD4; border-radius: 50%; background: #0B0D11; }

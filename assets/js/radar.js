@@ -144,14 +144,13 @@ function radarAsk(what) {
   });
 }
 
-function radarShot(item, kinds, layer, area, cold) {
-  let paper = document.createElement("canvas"), shot = L.svgOverlay(paper, area, { opacity: 0 }), web = L.CRS.EPSG3857;
-  let a = web.project(area.getSouthWest()), b = web.project(area.getNorthEast()), wide = map.getSize().x * 1.3, high = map.getSize().y * 1.3;
+function radarShot(item, kinds, layer, box, cold) {
+  let paper = document.createElement("canvas"), shot = L.svgOverlay(paper, box.area, { opacity: 0 }), wide = box.wide, high = box.high;
 
-  let square = layer.square * 1000 / Math.cos(map.getCenter().lat * Math.PI / 180) / ((b.x - a.x) / wide), fine = Math.max(1.4, Math.sqrt(wide * high / 600000)), dot = Math.max(fine * 0.9, square * 0.8);
+  let fine = Math.max(1.4, Math.sqrt(wide * high / 600000)), dot = Math.max(fine * 0.9, box.square * 0.8);
   let w = Math.round(wide / dot), h = Math.round(high / dot), k = Math.min(3, Math.max(1, Math.round(dot / fine))), same = kinds[0];
   for (let t of kinds) if (t.t <= item.t + 180000) same = t;
-  Promise.all([item, same].map(function (i) { return i && radarPicture(mapLink(i, a, b, w, h)); })).then(function (got) {
+  Promise.all([item, same].map(function (i) { return i && radarPicture(mapLink(i, box.a, box.b, w, h)); })).then(function (got) {
     return radarAsk([got[0], got[1], w, h, k, layer.scale, cold]);
   }).then(function (dots) {
     paper.width = w * k;

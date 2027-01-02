@@ -1,10 +1,12 @@
 const mapSite = "https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0";
 let map = null, mapKind = "", mapMe = null, mapSpot = "", mapWhen = 0, mapAsk = 0;
 
-let mapTimes = [], mapAt = 0, mapShots = {}, mapOn = null, mapExtra = null, mapPlaying = 0, mapKinds = [], mapCard = null;
+let mapTimes = [], mapAt = 0, mapShots = {}, mapOn = null, mapExtra = null, mapPlaying = 0, mapKinds = [], mapCard = null, mapWorld = false, mapTurn = 0;
 
 function mapMake() {
-  map = L.map("map", { zoomControl: false, minZoom: 3, maxZoom: 10, maxBounds: [[5, -190], [85, -10]], maxBoundsViscosity: 0.8 });
+  map = L.map("map", { zoomControl: false, minZoom: 2, maxZoom: 10, maxBounds: [[-85, -180], [85, 180]], maxBoundsViscosity: 1 });
+  mapLeast();
+  map.on("resize", mapLeast);
   map.attributionControl.setPrefix(false);
 
   ["flow", "lines", "names"].forEach(function (name, i) {
@@ -23,6 +25,21 @@ function mapMake() {
   });
   map.on("click", mapTap);
 }
+
+function mapLeast() { map.setMinZoom(Math.max(2, Math.ceil(Math.log2(Math.max(map.getSize().x, map.getSize().y) / 256)))); }
+
+const mapSharp = [[-67, -66], [-71, -65], [-75, -63], [-78, -61], [-82, -59], [-88, -57], [-88, -55], [-133, -52], [-134, -49], [-135, -45], [-136, -42], [-137, -44], [-138, -47], [-139, -49], [-141, -52], [-142, -55], [-144, -59], [-146, -63], [-148, -69], [-148, -76], [-145, -84], [-130, -100]];
+
+function mapFar() {
+  let b = map.getBounds();
+  for (let i = 0; i < 25; i++) {
+    let row = (b.getSouth() + (b.getNorth() - b.getSouth()) * (i % 5) / 4 - 28) / 2, east = b.getWest() + (b.getEast() - b.getWest()) * Math.floor(i / 5) / 4;
+    for (let r of [mapSharp[Math.floor(row)], mapSharp[Math.ceil(row)]]) if (!r || east < r[0] || east > r[1]) return true;
+  }
+  return false;
+}
+
+function mapLayer(kind, world) { let layer = mapLayers[kind]; return world && layer.world ? Object.assign({}, layer, layer.world) : layer; }
 function mapHome() {
   mapSpot = lat + "," + lon;
   mapMe.setLatLng([lat, lon]);
@@ -43,10 +60,10 @@ async function mapAskTimes(shot) {
   }
 
   let from = shot.to > 0 ? all[0] : all[all.length - 1];
-  return all.filter(function (t) { return Math.abs(t - from) % (shot.step * 60000) == 0; }).map(function (t) { return { t: t, id: id, style: shot.style }; });
+  return all.filter(function (t) { return shot.at ? t / 60000 % 1440 == shot.at : Math.abs(t - from) % (shot.step * 60000) == 0; }).map(function (t) { return { t: t, id: id, style: shot.style }; });
 }
 async function mapPick(kind, keep) {
-  let was = keep && mapTimes[mapAt] ? mapTimes[mapAt].t : 0, layer = mapLayers[kind];
+  let was = keep && mapTimes[mapAt] ? mapTimes[mapAt].t : 0, world = !!mapLayers[kind].world && mapFar(), layer = mapLayer(kind, world), turn = ++mapTurn;
   mapStop();
   mapKind = kind;
   mapWhen = Date.now();
@@ -64,11 +81,14 @@ async function mapPick(kind, keep) {
     });
   } catch (e) {
 
-    if (kind == mapKind && !was) mapSay("", "No internet - tap the map's name to try again");
-    if (kind == mapKind) mapWhen = 0;
+    if (turn == mapTurn && !was) mapSay("", "No internet - tap the map's name to try again");
+    if (turn == mapTurn) mapWhen = 0;
+
+    if (turn == mapTurn && was && world != mapWorld) mapSay(mapName(mapTimes[mapAt].t), "No internet - tap the map's name to try again");
     return;
   }
-  if (kind != mapKind) return;
+  if (turn != mapTurn) return;
+  mapWorld = world;
   times.sort(function (a, b) { return a.t - b.t; });
   mapTimes = times;
   mapKinds = kinds;
@@ -90,11 +110,20 @@ function mapLink(item, a, b, wide, high) {
 }
 
 function mapShot(item) {
-  let layer = mapLayers[mapKind], area = map.getBounds().pad(0.15), web = L.CRS.EPSG3857;
+  let layer = mapLayer(mapKind, mapWorld), web = L.CRS.EPSG3857, b = map.getBounds().pad(0.15);
 
-  if (layer.scale) return radarShot(item, mapKinds, layer, area, mapCold());
-  let a = web.project(area.getSouthWest()), b = web.project(area.getNorthEast()), size = map.getSize();
-  return L.imageOverlay(mapLink(item, a, b, Math.round(size.x * 1.3 * layer.fine), Math.round(size.y * 1.3 * layer.fine)), area, { opacity: 0, pane: item == layer.also ? "flow" : "overlayPane", className: layer.soft && item != layer.also ? "mapsoft" : "" });
+  let area = L.latLngBounds([Math.max(-85, b.getSouth()), Math.max(-180, b.getWest())], [Math.min(85, b.getNorth()), Math.min(180, b.getEast())]);
+
+  let box = { area: area, a: web.project(area.getSouthWest()), b: web.project(area.getNorthEast()), one: 156543 / Math.pow(2, map.getZoom()) };
+  box.wide = (box.b.x - box.a.x) / box.one;
+  box.high = (box.b.y - box.a.y) / box.one;
+
+  box.square = (layer.square || 0) * 1000 / Math.cos(map.getCenter().lat * Math.PI / 180) / box.one;
+
+  if (layer.scale) return radarShot(item, mapKinds, layer, box, !mapWorld && mapCold());
+
+  let fine = box.square ? Math.min(layer.fine, 1.5 / box.square) : layer.fine;
+  return L.imageOverlay(mapLink(item, box.a, box.b, Math.max(8, Math.round(box.wide * fine)), Math.max(8, Math.round(box.high * fine))), area, { opacity: 0, pane: item == layer.also ? "flow" : "overlayPane", className: layer.soft && item != layer.also ? "mapsoft" : "" });
 }
 function mapGet(i) {
   if (mapShots[i] || !mapTimes[i]) return mapShots[i];
@@ -133,6 +162,13 @@ function mapClear() {
 
 function mapMoved() {
   if (!mapTimes.length) return;
+
+  if (mapLayers[mapKind].world && mapFar() != mapWorld) {
+    let going = mapPlaying, kind = mapKind;
+
+    mapPick(kind, true).then(function () { if (going && !mapPlaying && mapKind == kind && tab == 3) mapPlay(); });
+    return;
+  }
   for (let i in mapShots) if (mapShots[i] != mapOn) mapShots[i].remove();
   mapShots = {};
   let old = mapExtra, more = mapLayers[mapKind].also;
@@ -166,9 +202,10 @@ function mapStop() {
 function mapName(t) {
   if (!t) return "Now";
   let day = new Date(t), mins = Math.round((t - Date.now()) / 60000), far = Math.abs(mins);
-  let name = (day.toDateString() == new Date().toDateString() ? "" : day.toLocaleDateString("en-US", { weekday: "short" }) + " ") + day.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+  let name = (day.toDateString() == new Date().toDateString() ? "" : day.toLocaleDateString("en-US", far < 6 * 1440 ? { weekday: "short" } : { weekday: "short", month: "short", day: "numeric" }).replace(",", "") + " ") + day.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   if (far < 4) return name + " · now";
-  let gap = far < 60 ? far + " min" : Math.round(far / 60) + " h";
+  let gap = far < 60 ? far + " min" : far < 72 * 60 ? Math.round(far / 60) + " h" : Math.round(far / 1440) + " days";
   return name + " · " + (mins < 0 ? gap + " ago" : "in " + gap);
 }
 function mapSay(time, line) {
@@ -178,7 +215,7 @@ function mapSay(time, line) {
   bubble.style.left = part + "%";
   bubble.style.transform = "translateX(-" + part + "%)";
   document.getElementById("mapdone").style.width = part + "%";
-  document.getElementById("mapline").textContent = line || mapLayers[mapKind].say;
+  document.getElementById("mapline").textContent = line || (mapAway() ? "This map only covers " + mapLayers[mapKind].reach : mapLayer(mapKind, mapWorld).say);
 }
 
 function drawMapEnds() {
@@ -190,6 +227,8 @@ function drawMapEnds() {
     (Math.abs(mapTimes[now].t - Date.now()) < 2 * 60 * 60 * 1000 ? '<b style="left:' + part + '%; transform: translateX(-' + part + '%)">NOW</b>' : "");
   document.getElementById("maprail").style.setProperty("--tick", 100 / Math.min(many, 48) + "%");
 }
+
+function mapAway() { let c = map.getCenter(); return !!mapLayers[mapKind].reach && !(c.lng > -170 && c.lng < -45 && (c.lat > 20 || mapKind == "space")); }
 
 function mapCold() { return !(parseFloat(document.getElementById("temp").textContent.replace(/[^0-9.-]/g, "")) > 1); }
 function drawMapPicks() {
@@ -222,13 +261,13 @@ async function flowStart() {
   flowStop();
   let ask = flowAsk, size = map.getSize(), lats = [], lons = [];
   for (let y = 0; y < 6; y++) for (let x = 0; x < 8; x++) {
-    let p = map.containerPointToLatLng([size.x * x / 7, size.y * y / 5]);
+    let p = map.containerPointToLatLng([size.x * x / 7, size.y * y / 5]).wrap();
     lats.push(p.lat.toFixed(2));
     lons.push(p.lng.toFixed(2));
   }
   let got;
   try {
-    got = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lats + "&longitude=" + lons + "&hourly=wind_speed_10m,wind_direction_10m&timeformat=unixtime&forecast_days=4")).json();
+    got = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lats + "&longitude=" + lons + "&hourly=wind_speed_10m,wind_direction_10m&timeformat=unixtime&forecast_days=" + (mapWorld ? 12 : 4))).json();
   } catch (e) { return; }
 
   if (ask != flowAsk || !Array.isArray(got)) return;
@@ -300,7 +339,7 @@ async function mapTap(e) {
   card.on("remove", function () { if (mapCard == mine) mapCard = null; });
   let reach = map.getZoom() > 7 ? 2000 : 9000, m = L.CRS.EPSG3857.project(p);
   let found = await Promise.all([
-    fetch("https://api.open-meteo.com/v1/forecast?latitude=" + p.lat.toFixed(3) + "&longitude=" + p.lng.toFixed(3) + "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timeformat=unixtime&past_days=5&forecast_days=4").then(function (r) { return r.json(); }).catch(function () { return null; }),
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=" + p.lat.toFixed(3) + "&longitude=" + p.lng.toFixed(3) + "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timeformat=unixtime&past_days=5&forecast_days=12").then(function (r) { return r.json(); }).catch(function () { return null; }),
     fetch(mapSite + "&request=GetFeatureInfo&crs=EPSG:3857&width=101&height=101&i=50&j=50&info_format=application/json&feature_count=5&layers=Current-Alerts&query_layers=Current-Alerts&bbox=" + [m.x - reach, m.y - reach, m.x + reach, m.y + reach].map(Math.round).join(",")).then(function (r) { return r.json(); }).catch(function () { return null; })
   ]);
 
@@ -328,10 +367,16 @@ function mapCardSay() {
 }
 
 function mapWhere(p) {
-  let far = map.distance(p, [lat, lon]) / 1000, home = place == "Here" ? "you" : place;
-  if (far < 8) return place;
-  let turn = Math.atan2((p.lng - lon) * Math.cos(lat * Math.PI / 180), p.lat - lat) * 180 / Math.PI;
-  return Math.round(far) + " km " + compass((turn + 360) % 360) + " of " + home;
+  let from = L.latLng(lat, lon), name = place, far = map.distance(p, from) / 1000;
+  if (far > 500) {
+    let best = null, least = 1e9, wide = Math.cos(p.lat * Math.PI / 180);
+
+    for (let towns of [landSeen, landTowns]) if (least > 1.35) for (let t of towns) { let d = Math.hypot(t.at[0] - p.lat, (t.at[1] - p.lng) * wide); if (d < least) { least = d; best = t; } }
+    if (least < 5) { from = L.latLng(best.at); name = best.name; far = map.distance(p, from) / 1000; }
+  }
+  if (far < 8) return name;
+  let turn = Math.atan2((p.lng - from.lng) * Math.cos(from.lat * Math.PI / 180), p.lat - from.lat) * 180 / Math.PI;
+  return Math.round(far) + " km " + compass((turn + 360) % 360) + " of " + (name == "Here" ? "you" : name);
 }
 
 function mapOpen() {

@@ -1,3 +1,17 @@
+**Facies Caeli 1.5**
+
+Alright, so this one's about the maps again. I wanted the temperature map for the whole world, so now you get that.
+
+- **The whole world.** Temperature, wind, clouds and the next 2 days work everywhere now. Zoom all the way out and you've got the entire world on your screen
+- **Ten days ahead.** When you're looking at the world, the temperature, the wind and the clouds go out 10 days
+- **It switches by itself.** In Canada and the United States close to it, you still get the sharp forecast. Go past that and it changes to the world one, at the same time on the bar, and it changes back when you come home
+- **A lot more names.** There's about 17,500 towns and cities now, and the names of the countries too
+- **Tap anywhere** and it works, even in Paris or Tokyo or wherever. It tells you which city you're close to
+
+By the way, the radar, lightning, warnings, smoke, satellite, what fell in 24 hours and the snow to come still only cover some of it, mostly Canada and the United States. If you look somewhere they don't reach, the map tells you.
+
+So yeah, just put it over the old one.
+
 **Facies Caeli 1.4**
 
 Alright, so this one's the big one. It's got maps now, and air quality, and graphs.

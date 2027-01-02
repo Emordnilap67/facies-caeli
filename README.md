@@ -10,7 +10,7 @@ So this is my weather app. I wrote it myself, one piece at a time, learning the 
 - **7 Days** - each day with its picture, a bar from its low to its high, the chance of rain or snow, and morning, afternoon, evening and night. The week in one sentence, and a graph of the highs and lows
 - **14 Days** - two weeks, day and night pictures, snow in cm or rain in mm, and how next week compares to this one
 - **Tap a day** - any day on 7 Days or 14 Days opens its own page: a Day card and a Night card (the high or low, feels like, the chance, how much snow or rain, wind, gusts, cloud, UV), Environment Canada's words for the next week or so, that day's hours, and sunrise, sunset and daylight. Swipe or tap the arrows for the next day
-- **Maps** - eleven of them: a radar that shows what's falling (rain green to red, snow blue, ice pink, a mix purple) two hours back and about an hour ahead, the next 2 days, what fell in 24 hours, the snow to come, clouds, satellite, temperature, wind with lines that move, smoke and fires, warnings and lightning. Press play or drag the bar. Tap anywhere for a card with the weather at that spot, and it changes with the time on the bar
+- **Maps** - eleven of them: a radar that shows what's falling (rain green to red, snow blue, ice pink, a mix purple) two hours back and about an hour ahead, the next 2 days, what fell in 24 hours, the snow to come, clouds, satellite, temperature, wind with lines that move, smoke and fires, warnings and lightning. Temperature, wind, clouds and the next 2 days cover the whole world, and far from Canada the first three go out 10 days. Press play or drag the bar. Tap anywhere for a card with the weather at that spot, and it changes with the time on the bar
 - **Graphs** - temperature, rain or snow, wind, humidity and UV for the next 48 hours, and the next 4 hours of rain or snow in 15 minute steps
 - **Air quality** - Canada's Air Quality Health Index, 1 to 10+, with the advice, the hours ahead, and what's in the air next to the World Health Organization's guideline. Outside Canada it's worked out from the forecast, and it says so
 - **Environment Canada** - in Canada, the measured temperature at the nearest station, wind chill or humidex, the normal high and low, the forecasters' own words for tonight, and their warnings as a banner when there is one
@@ -25,14 +25,14 @@ So this is my weather app. I wrote it myself, one piece at a time, learning the 
 
 Two free sources, no key needed: **[Open-Meteo](https://open-meteo.com/)** for the numbers (hours, days, the minute-by-minute wheel, the graphs, the card on the map) and **[Environment Canada](https://weather.gc.ca/)** for the measured reading, warnings, forecast words, air quality and the weather on the maps. The app asks for your location once; with location off it shows Winnipeg.
 
-The maps are made for Canada and the United States close to it. Anywhere else you get the land and the water, but not much weather on it.
+Temperature, wind, clouds and the next 2 days are for the whole world: the sharp forecast in Canada and the United States close to it, the world forecast everywhere else. The radar and lightning cover Canada and the United States, warnings Canada, smoke North America, the satellite the Americas, and what fell and the snow to come Canada and the northern United States. Where a map doesn't reach, it says so.
 
 ## Credits
 
 - Weather data by [Open-Meteo.com](https://open-meteo.com/), CC BY 4.0. Its free service is for non-commercial use
 - Weather, warnings, radar and air quality: Environment and Climate Change Canada. This app isn't made or endorsed by them
-- The land on the maps: [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright)
-- The names of the towns: [GeoNames](https://www.geonames.org/), CC BY 4.0, cut down and reordered
+- The land on the maps: [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright), the names of the countries too
+- The names of the towns and cities: [GeoNames](https://www.geonames.org/), CC BY 4.0, cut down and reordered
 - The map moves with [Leaflet](https://leafletjs.com/) 1.9.4, BSD 2-Clause, its licence is in `assets/js/leaflet.LICENSE.txt`
 
 ## Install
